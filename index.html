@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather Forecast App</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background-size:cover;
+    background-position:center;
+    transition:0.5s ease;
+    background-image:url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31');
+}
+
+.container{
+    width:400px;
+    padding:25px;
+    border-radius:20px;
+    background:rgba(255,255,255,0.15);
+    backdrop-filter:blur(10px);
+    text-align:center;
+    color:white;
+    box-shadow:0 8px 32px rgba(0,0,0,0.3);
+}
+
+h1{
+    margin-bottom:20px;
+}
+
+.search-box{
+    display:flex;
+    gap:10px;
+}
+
+input{
+    flex:1;
+    padding:10px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+}
+
+button{
+    padding:10px 15px;
+    border:none;
+    border-radius:10px;
+    background:#007bff;
+    color:white;
+    cursor:pointer;
+}
+
+button:hover{
+    background:#0056b3;
+}
+
+.weather{
+    margin-top:20px;
+}
+
+.weather img{
+    width:120px;
+}
+
+.temp{
+    font-size:45px;
+    font-weight:bold;
+}
+
+.city{
+    font-size:28px;
+    margin:10px 0;
+}
+
+.details{
+    display:flex;
+    justify-content:space-around;
+    margin-top:20px;
+}
+
+.card{
+    text-align:center;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1>🌦 Weather Forecast</h1>
+
+    <div class="search-box">
+        <input type="text" id="cityInput" placeholder="Enter City Name">
+        <button onclick="getWeather()">Search</button>
+    </div>
+
+    <div class="weather">
+        <img id="icon" src="" alt="Weather Icon">
+
+        <div class="temp" id="temp">--°C</div>
+
+        <div class="city" id="city">
+            Search a City
+        </div>
+
+        <div class="details">
+
+            <div class="card">
+                <h3 id="humidity">--%</h3>
+                <p>💧 Humidity</p>
+            </div>
+
+            <div class="card">
+                <h3 id="wind">-- km/h</h3>
+                <p>🌬 Wind Speed</p>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+const apiKey = "8c8f2ad205bb904e69ed444cba9e4feb";
+
+async function getWeather(){
+
+    const city = document.getElementById("cityInput").value;
+
+    if(city === ""){
+        alert("Please enter a city name");
+        return;
+    }
+
+    const url =
+    `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    try{
+
+        const response = await fetch(url);
+
+        if(!response.ok){
+            throw new Error("City not found");
+        }
+
+        const data = await response.json();
+
+        document.getElementById("temp").innerHTML =
+        Math.round(data.main.temp) + "°C";
+
+        document.getElementById("city").innerHTML =
+        data.name;
+
+        document.getElementById("humidity").innerHTML =
+        data.main.humidity + "%";
+
+        document.getElementById("wind").innerHTML =
+        data.wind.speed + " km/h";
+
+        document.getElementById("icon").src =
+        `https://openweathermap.org/img/wn/${data.weather[0].icon}@4x.png`;
+
+        const condition = data.weather[0].main;
+
+        if(condition === "Clear"){
+            document.body.style.backgroundImage =
+            "url('https://images.unsplash.com/photo-1501973801540-537f08ccae7b')";
+        }
+        else if(condition === "Clouds"){
+            document.body.style.backgroundImage =
+            "url('https://images.unsplash.com/photo-1534088568595-a066f410bcda')";
+        }
+        else if(condition === "Rain"){
+            document.body.style.backgroundImage =
+            "url('https://images.unsplash.com/photo-1515694346937-94d85e41e6f0')";
+        }
+        else if(condition === "Thunderstorm"){
+            document.body.style.backgroundImage =
+            "url('https://images.unsplash.com/photo-1605727216801-e27ce1d0cc28')";
+        }
+        else if(condition === "Snow"){
+            document.body.style.backgroundImage =
+            "url('https://images.unsplash.com/photo-1483664852095-d6cc6870702d')";
+        }
+        else{
+            document.body.style.backgroundImage =
+            "url('https://images.unsplash.com/photo-1501630834273-4b5604d2ee31')";
+        }
+
+    }
+    catch(error){
+        alert("City not found!");
+    }
+}
+
+</script>
+
+</body>
+</html>
